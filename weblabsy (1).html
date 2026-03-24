@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Weblabsy — Web Design</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Cairo:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0F1117; --surface: #161B27; --surface2: #1C2333;
+      --border: rgba(255,255,255,0.07); --text: #E8EDF5; --muted: #7A8BA0;
+      --blue1: #1A6FBF; --blue2: #2B9AD6; --glow: rgba(43,154,214,0.18);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: 'Outfit', sans-serif; font-weight: 300;
+      font-size: 14px; overflow-x: hidden;
+    }
+    html[lang="ar"] body { font-family: 'Cairo', sans-serif; }
+    body::after {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    }
+
+    /* LOGO */
+    .logo-mark { display:inline-flex; align-items:center; gap:10px; text-decoration:none; cursor:pointer; }
+    .logo-mark svg { width:30px; height:auto; }
+    .logo-mark .wordmark { font-family:'Outfit',sans-serif!important; font-weight:400; font-size:19px; letter-spacing:-0.02em; color:var(--text); }
+
+    /* NAV */
+    nav {
+      position:fixed; top:0; left:0; right:0; z-index:200;
+      display:flex; justify-content:space-between; align-items:center;
+      padding:18px 52px; background:rgba(15,17,23,0.85);
+      backdrop-filter:blur(18px); border-bottom:1px solid var(--border);
+    }
+    .nav-links { display:flex; align-items:center; gap:4px; }
+    .nav-tab {
+      font-size:13px; color:var(--muted); text-decoration:none;
+      padding:7px 14px; border-radius:6px; cursor:pointer;
+      transition:color .2s,background .2s; border:none; background:transparent;
+    }
+    .nav-tab:hover { color:var(--text); background:var(--surface2); }
+    .nav-tab.active { color:var(--text); background:var(--surface2); }
+    .nav-right { display:flex; align-items:center; gap:12px; }
+
+    /* LANG */
+    .lang-toggle { display:flex; background:var(--surface2); border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+    .lang-btn { padding:7px 14px; font-size:12px; font-weight:500; color:var(--muted); cursor:pointer; border:none; background:transparent; transition:all .2s; }
+    .lang-btn.active { background:linear-gradient(135deg,var(--blue1),var(--blue2)); color:#fff; }
+
+    /* BUTTONS */
+    .btn-blue { display:inline-block; padding:9px 22px; background:linear-gradient(135deg,var(--blue1),var(--blue2)); color:#fff; font-size:13px; font-weight:500; border-radius:6px; cursor:pointer; transition:opacity .2s,box-shadow .2s; border:none; text-decoration:none; }
+    .btn-blue:hover { opacity:.88; box-shadow:0 0 24px 4px var(--glow); }
+    .btn-outline { display:inline-block; padding:9px 22px; border:1px solid var(--border); color:var(--muted); font-size:13px; border-radius:6px; cursor:pointer; transition:border-color .2s,color .2s; background:transparent; text-decoration:none; }
+    .btn-outline:hover { border-color:var(--blue1); color:var(--text); }
+
+    /* PAGES */
+    .page { display:none; min-height:100vh; }
+    .page.active { display:block; }
+
+    /* HERO */
+    .hero {
+      min-height:100vh; display:flex; flex-direction:column;
+      justify-content:center; align-items:center; text-align:center;
+      padding:140px 48px 80px; position:relative; overflow:hidden;
+    }
+    .hero::before {
+      content:''; position:absolute; top:-80px; left:50%; transform:translateX(-50%);
+      width:700px; height:500px;
+      background:radial-gradient(ellipse,rgba(26,111,191,.22) 0%,transparent 70%);
+      pointer-events:none;
+    }
+    .hero-grid {
+      position:absolute; inset:0;
+      background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);
+      background-size:60px 60px;
+      mask-image:radial-gradient(ellipse 80% 60% at 50% 40%,black,transparent);
+      pointer-events:none;
+    }
+    .hero-badge {
+      display:inline-flex; align-items:center; gap:8px; padding:6px 16px;
+      border:1px solid rgba(43,154,214,.3); border-radius:100px;
+      font-size:12px; color:var(--blue2); letter-spacing:.08em; text-transform:uppercase;
+      margin-bottom:32px; position:relative;
+      opacity:0; animation:fadeUp .7s ease forwards .1s;
+    }
+    html[lang="ar"] .hero-badge { letter-spacing:0; }
+    .hero-badge::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--blue2); box-shadow:0 0 8px var(--blue2); }
+    .hero h1 { font-size:clamp(42px,6vw,86px); font-weight:600; line-height:1.05; letter-spacing:-.03em; position:relative; opacity:0; animation:fadeUp .7s ease forwards .25s; }
+    html[lang="ar"] .hero h1 { letter-spacing:0; }
+    .grad { background:linear-gradient(135deg,var(--blue2) 0%,#78C8EE 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .hero .sub { margin-top:24px; max-width:520px; font-size:16px; line-height:1.75; color:var(--muted); position:relative; opacity:0; animation:fadeUp .7s ease forwards .4s; }
+    .hero .cta-row { margin-top:44px; display:flex; align-items:center; gap:16px; position:relative; opacity:0; animation:fadeUp .7s ease forwards .55s; }
+
+    /* STATS BAR */
+    .stats-bar { display:flex; justify-content:center; border-top:1px solid var(--border); border-bottom:1px solid var(--border); background:var(--surface); }
+    .stat-item { flex:1; max-width:220px; padding:28px 20px; text-align:center; border-right:1px solid var(--border); }
+    .stat-item:last-child { border-right:none; }
+    .stat-num { font-size:28px; font-weight:600; letter-spacing:-.02em; }
+    html[lang="ar"] .stat-num { letter-spacing:0; }
+    .stat-label { font-size:12px; color:var(--muted); margin-top:4px; }
+
+    /* SECTION */
+    .section-wrap { padding:100px 52px 72px; }
+    .section-label { display:flex; align-items:center; gap:16px; margin-bottom:48px; }
+    .section-label span { font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--blue2); white-space:nowrap; }
+    html[lang="ar"] .section-label span { letter-spacing:0; }
+    .section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+    .section-title { font-size:clamp(30px,3.5vw,50px); font-weight:500; letter-spacing:-.02em; line-height:1.15; margin-bottom:16px; }
+    html[lang="ar"] .section-title { letter-spacing:0; }
+    .section-sub { color:var(--muted); line-height:1.8; font-size:15px; max-width:540px; margin-bottom:52px; }
+
+    /* SERVICE CARDS */
+    .services-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; margin-bottom:56px; }
+    .s-card { background:var(--surface); padding:36px 32px; border:1px solid var(--border); position:relative; overflow:hidden; transition:border-color .3s,background .3s; cursor:default; }
+    .s-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--blue1),var(--blue2)); transform:scaleX(0); transform-origin:left; transition:transform .4s ease; }
+    html[dir="rtl"] .s-card::before { transform-origin:right; }
+    .s-card:hover { border-color:rgba(43,154,214,.25); background:var(--surface2); }
+    .s-card:hover::before { transform:scaleX(1); }
+    .s-card .num { font-size:11px; letter-spacing:.15em; color:var(--blue2); margin-bottom:20px; }
+    html[lang="ar"] .s-card .num { letter-spacing:0; }
+    .s-card h3 { font-size:20px; font-weight:500; margin-bottom:12px; }
+    .s-card p { line-height:1.75; color:var(--muted); font-size:13px; }
+
+    /* STEPS */
+    .process { margin-top:56px; }
+    .process h3 { font-size:22px; font-weight:500; margin-bottom:24px; }
+    .steps { display:grid; grid-template-columns:repeat(4,1fr); gap:2px; }
+    .step { background:var(--surface); border:1px solid var(--border); padding:28px 24px; }
+    .step-num { font-size:36px; font-weight:600; color:rgba(43,154,214,.2); line-height:1; margin-bottom:16px; }
+    .step h4 { font-size:15px; font-weight:500; margin-bottom:8px; }
+    .step p { font-size:13px; color:var(--muted); line-height:1.65; }
+
+    /* PRICING */
+    .pricing-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+    .p-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:36px 32px; position:relative; overflow:hidden; transition:border-color .3s; }
+    .p-card:hover { border-color:rgba(43,154,214,.25); }
+    .p-card.featured { border-color:rgba(43,154,214,.4); background:linear-gradient(160deg,#162035 0%,#111624 100%); }
+    .top-glow { display:none; }
+    .p-card.featured .top-glow { display:block; position:absolute; top:-40px; left:50%; transform:translateX(-50%); width:200px; height:80px; background:radial-gradient(ellipse,rgba(43,154,214,.35),transparent 70%); pointer-events:none; }
+    .p-card .badge { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--blue2); margin-bottom:20px; }
+    html[lang="ar"] .p-card .badge { letter-spacing:0; }
+    .p-card h3 { font-size:20px; font-weight:500; margin-bottom:6px; }
+    .p-card .price { font-size:48px; font-weight:600; letter-spacing:-.03em; line-height:1; margin:20px 0 4px; }
+    html[lang="ar"] .p-card .price { letter-spacing:0; }
+    .p-card .price sup { font-size:22px; vertical-align:super; font-weight:400; }
+    .p-card .price-note { font-size:12px; color:var(--muted); margin-bottom:28px; }
+    .p-card ul { list-style:none; margin-bottom:32px; border-top:1px solid var(--border); }
+    .p-card ul li { font-size:13px; color:var(--muted); padding:10px 0; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:10px; }
+    .p-card ul li::before { content:''; width:5px; height:5px; border-radius:50%; background:var(--blue2); flex-shrink:0; }
+    .btn-card { display:block; text-align:center; padding:12px; border-radius:6px; font-size:13px; font-weight:500; cursor:pointer; transition:all .25s; border:none; width:100%; text-decoration:none; }
+    .btn-card-outline { border:1px solid var(--border)!important; color:var(--muted); background:transparent; }
+    .btn-card-outline:hover { border-color:var(--blue1)!important; color:var(--text); }
+    .p-card.featured .btn-card { background:linear-gradient(135deg,var(--blue1),var(--blue2)); color:#fff; box-shadow:0 4px 20px var(--glow); }
+    .p-card.featured .btn-card:hover { opacity:.88; }
+    .pricing-note { margin-top:36px; padding:24px 28px; border:1px solid var(--border); border-radius:8px; background:var(--surface); display:flex; align-items:flex-start; gap:16px; }
+    .pricing-note .ni { font-size:20px; flex-shrink:0; margin-top:2px; }
+    .pricing-note p { font-size:13px; color:var(--muted); line-height:1.7; }
+
+    /* CONTACT */
+    .contact-grid { display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:start; }
+    .contact-info h2 { font-size:clamp(30px,3.5vw,48px); font-weight:500; letter-spacing:-.02em; line-height:1.15; margin-bottom:16px; }
+    html[lang="ar"] .contact-info h2 { letter-spacing:0; }
+    .contact-info > p { color:var(--muted); line-height:1.8; margin-bottom:40px; font-size:15px; }
+    .contact-methods { display:flex; flex-direction:column; gap:16px; }
+    .contact-method { display:flex; align-items:center; gap:16px; padding:20px 24px; border:1px solid var(--border); border-radius:10px; background:var(--surface); text-decoration:none; color:var(--text); transition:border-color .3s,background .3s; }
+    .contact-method:hover { border-color:rgba(43,154,214,.35); background:var(--surface2); }
+    .method-icon { width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+    .method-icon.wa { background:rgba(37,211,102,.12); }
+    .method-icon.em { background:rgba(43,154,214,.12); }
+    .method-info strong { display:block; font-size:14px; font-weight:500; margin-bottom:3px; }
+    .method-info span { font-size:12px; color:var(--muted); }
+    .arrow { margin-inline-start:auto; color:var(--muted); font-size:18px; transition:transform .2s,color .2s; }
+    .contact-method:hover .arrow { color:var(--blue2); }
+    html[dir="ltr"] .contact-method:hover .arrow { transform:translateX(4px); }
+    html[dir="rtl"] .contact-method:hover .arrow { transform:translateX(-4px); }
+
+    /* FAQ */
+    .faq-item { border:1px solid var(--border); border-radius:8px; overflow:hidden; margin-bottom:8px; }
+    .faq-q { padding:18px 22px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-size:14px; transition:background .2s; user-select:none; }
+    .faq-q:hover { background:var(--surface2); }
+    .faq-icon { color:var(--blue2); font-size:18px; transition:transform .3s; flex-shrink:0; }
+    .faq-item.open .faq-icon { transform:rotate(45deg); }
+    .faq-a { max-height:0; overflow:hidden; transition:max-height .3s ease,padding .3s ease; font-size:13px; color:var(--muted); line-height:1.75; padding:0 22px; background:var(--surface); }
+    .faq-item.open .faq-a { max-height:200px; padding:0 22px 18px; }
+
+    /* FOOTER */
+    footer { padding:28px 52px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; margin-top:40px; }
+    footer p { font-size:12px; color:var(--muted); }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    .reveal { opacity:0; transform:translateY(18px); transition:opacity .6s ease,transform .6s ease; }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+
+    /* RESPONSIVE */
+    @media(max-width:900px){
+      nav { padding:14px 16px; }
+      .nav-tab { padding:6px 8px; font-size:11px; }
+      .section-wrap { padding:88px 20px 52px; }
+      .services-grid,.pricing-cards,.steps { grid-template-columns:1fr; }
+      .contact-grid { grid-template-columns:1fr; }
+      footer { flex-direction:column; gap:10px; text-align:center; padding:20px; }
+      .hero { padding:120px 20px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo-mark" onclick="showPage('home')">
+    <svg viewBox="0 0 60 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="wg" x1="0" y1="0" x2="60" y2="52" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#1A6FBF"/><stop offset="100%" stop-color="#2B9AD6"/></linearGradient></defs>
+      <path d="M0 0 L12 0 L20 28 L28 12 L32 12 L40 28 L48 0 L60 0 L44 52 L36 52 L30 34 L24 52 L16 52 Z" fill="url(#wg)"/>
+      <path d="M8 6 L18 6 L24 30 L30 18 L36 30 L42 6 L52 6 L38 46 L34 46 L30 28 L26 46 L22 46 Z" fill="#0F1117"/>
+    </svg>
+    <span class="wordmark">weblabsy</span>
+  </div>
+
+  <div class="nav-links">
+    <button class="nav-tab active" onclick="showPage('home')"     data-en="Home"        data-ar="الرئيسية">Home</button>
+    <button class="nav-tab"        onclick="showPage('services')" data-en="Services"     data-ar="الخدمات">Services</button>
+    <button class="nav-tab"        onclick="showPage('pricing')"  data-en="Pricing"      data-ar="الأسعار">Pricing</button>
+    <button class="nav-tab"        onclick="showPage('contact')"  data-en="Contact"      data-ar="تواصل معنا">Contact</button>
+  </div>
+
+  <div class="nav-right">
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('en')">EN</button>
+      <button class="lang-btn"        onclick="setLang('ar')">عر</button>
+    </div>
+    <button class="btn-blue" onclick="showPage('contact')" data-en="Get a Website" data-ar="احصل على موقع">Get a Website</button>
+  </div>
+</nav>
+
+<!-- ═══════════════ HOME ═══════════════ -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-badge" data-en="Available for new projects" data-ar="متاح لمشاريع جديدة">Available for new projects</div>
+    <h1 data-en="Websites that grow<br/><span class='grad'>your business.</span>" data-ar="مواقع تُنمّي<br/><span class='grad'>أعمالك.</span>">Websites that grow<br/><span class="grad">your business.</span></h1>
+    <p class="sub" data-en="Clean, affordable websites for local businesses, restaurants, freelancers, and online stores. No jargon, just results." data-ar="مواقع احترافية بأسعار معقولة للشركات المحلية والمطاعم والمستقلين والمتاجر الإلكترونية. بدون تعقيدات ,فقط نتائج.">Clean, affordable websites for local businesses, restaurants, freelancers, and online stores. No jargon, just results.</p>
+    <div class="cta-row">
+      <button class="btn-blue" onclick="showPage('pricing')" data-en="See Packages" data-ar="عرض الباقات">See Packages</button>
+      <button class="btn-outline" onclick="showPage('services')" data-en="What we offer ↓" data-ar="ما نقدمه ↓">What we offer ↓</button>
+    </div>
+  </section>
+
+  <div class="stats-bar">
+    <div class="stat-item"><div class="stat-num grad">3</div><div class="stat-label" data-en="Service Packages" data-ar="باقات خدمات">Service Packages</div></div>
+    <div class="stat-item"><div class="stat-num grad">5</div><div class="stat-label" data-en="Day Delivery" data-ar="أيام للتسليم">Day Delivery</div></div>
+    <div class="stat-item"><div class="stat-num grad">24h</div><div class="stat-label" data-en="Response Time" data-ar="وقت الاستجابة">Response Time</div></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:2px 0;">
+    <div class="s-card" style="cursor:pointer;" onclick="showPage('services')">
+      <p class="num">01</p>
+      <h3 data-en="Landing Pages" data-ar="صفحات الهبوط">Landing Pages</h3>
+      <p data-en="Sharp, focused single pages that convert visitors into customers." data-ar="صفحات مركّزة تحوّل الزوار إلى عملاء.">Sharp, focused single pages that convert visitors into customers.</p>
+    </div>
+    <div class="s-card" style="cursor:pointer;" onclick="showPage('services')">
+      <p class="num">02</p>
+      <h3 data-en="Full Websites" data-ar="مواقع كاملة">Full Websites</h3>
+      <p data-en="Multi-page sites built clean, fast, and fully responsive." data-ar="مواقع متعددة الصفحات سريعة ومتجاوبة مع جميع الأجهزة.">Multi-page sites built clean, fast, and fully responsive.</p>
+    </div>
+    <div class="s-card" style="cursor:pointer;" onclick="showPage('services')">
+      <p class="num">03</p>
+      <h3 data-en="Online Stores" data-ar="متاجر إلكترونية">Online Stores</h3>
+      <p data-en="Simple e-commerce setups so you can start selling right away." data-ar="متاجر إلكترونية بسيطة لتبدأ البيع فوراً.">Simple e-commerce setups so you can start selling right away.</p>
+    </div>
+  </div>
+
+  <footer>
+    <div class="logo-mark" onclick="showPage('home')">
+      <svg viewBox="0 0 60 52" fill="none" style="width:22px"><defs><linearGradient id="wgf" x1="0" y1="0" x2="60" y2="52" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#1A6FBF"/><stop offset="100%" stop-color="#2B9AD6"/></linearGradient></defs><path d="M0 0 L12 0 L20 28 L28 12 L32 12 L40 28 L48 0 L60 0 L44 52 L36 52 L30 34 L24 52 L16 52 Z" fill="url(#wgf)"/><path d="M8 6 L18 6 L24 30 L30 18 L36 30 L42 6 L52 6 L38 46 L34 46 L30 28 L26 46 L22 46 Z" fill="#0F1117"/></svg>
+      <span class="wordmark" style="font-size:15px">weblabsy</span>
+    </div>
+    <p data-en="© 2026 Weblabsy · Web Design" data-ar="© 2026 ويبلابسي · تصميم مواقع">© 2026 Weblabsy · Web Design</p>
+    <p data-en="Available for new projects" data-ar="متاح لمشاريع جديدة">Available for new projects</p>
+  </footer>
+</div>
+
+<!-- ═══════════════ SERVICES ═══════════════ -->
+<div id="page-services" class="page">
+  <div class="section-wrap">
+    <div class="section-label"><span data-en="What we do" data-ar="ما نقدمه">What we do</span></div>
+    <h2 class="section-title reveal" data-en="Simple process.<br/>Polished results." data-ar="عملية بسيطة.<br/>نتائج احترافية.">Simple process.<br/>Polished results.</h2>
+    <p class="section-sub reveal" data-en="No technical jargon, no hidden costs. Just a clean website delivered on time." data-ar="لا مصطلحات تقنية، لا تكاليف مخفية. فقط موقع احترافي في الوقت المحدد.">No technical jargon, no hidden costs. Just a clean website delivered on time.</p>
+    <div class="services-grid">
+      <div class="s-card reveal"><p class="num">01</p><h3 data-en="Landing Pages" data-ar="صفحات الهبوط">Landing Pages</h3><p data-en="A sharp, focused single page that tells your story and gets visitors to take action. Perfect for launching fast." data-ar="صفحة واحدة مركّزة تحكي قصتك وتدفع الزوار للتصرف. مثالية للإطلاق السريع.">A sharp, focused single page that tells your story and gets visitors to take action. Perfect for launching fast.</p></div>
+      <div class="s-card reveal"><p class="num">02</p><h3 data-en="Full Websites" data-ar="مواقع كاملة">Full Websites</h3><p data-en="Multi-page sites with everything you need about, services, gallery, contact. Built clean and fully responsive." data-ar="مواقع متعددة الصفحات بكل ما تحتاجه ,من نحن، خدمات، معرض، تواصل. نظيفة ومتجاوبة.">Multi-page sites with everything you need, about, services, gallery, contact. Built clean and fully responsive.</p></div>
+      <div class="s-card reveal"><p class="num">03</p><h3 data-en="Online Stores" data-ar="متاجر إلكترونية">Online Stores</h3><p data-en="Simple e-commerce setups so you can start selling your products or services online without the headache." data-ar="متاجر إلكترونية بسيطة لتبدأ البيع دون متاعب.">Simple e-commerce setups so you can start selling your products or services online without the headache.</p></div>
+    </div>
+    <div class="process reveal">
+      <h3 data-en="How it works" data-ar="كيف نعمل">How it works</h3>
+      <div class="steps" style="margin-top:24px;">
+        <div class="step"><div class="step-num">01</div><h4 data-en="You reach out" data-ar="تتواصل معنا">You reach out</h4><p data-en="Tell us about your business via WhatsApp or email. We respond within 24 hours." data-ar="أخبرنا عن عملك عبر واتساب أو البريد الإلكتروني. نردّ خلال 24 ساعة.">Tell us about your business via WhatsApp or email. We respond within 24 hours.</p></div>
+        <div class="step"><div class="step-num">02</div><h4 data-en="We plan together" data-ar="نخطط سوياً">We plan together</h4><p data-en="We discuss your goals, style, and content. No complicated forms." data-ar="نناقش أهدافك وأسلوبك والمحتوى .بدون نماذج معقدة.">We discuss your goals, style, and content. No complicated forms.</p></div>
+        <div class="step"><div class="step-num">03</div><h4 data-en="We build it" data-ar="نبنيه">We build it</h4><p data-en="Your site is built to spec and delivered for review with revisions included." data-ar="يُبنى موقعك وفق المتطلبات ويُسلَّم للمراجعة مع تعديلات مشمولة.">Your site is built to spec and delivered for review with revisions included.</p></div>
+        <div class="step"><div class="step-num">04</div><h4 data-en="You go live" data-ar="تنطلق">You go live</h4><p data-en="We handle the launch. Your site is live and ready to bring in business." data-ar="نتولى الإطلاق. موقعك حيّ وجاهز لجلب الأعمال.">We handle the launch. Your site is live and ready to bring in business.</p></div>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <div class="logo-mark" onclick="showPage('home')"><svg viewBox="0 0 60 52" fill="none" style="width:22px"><defs><linearGradient id="wgs" x1="0" y1="0" x2="60" y2="52" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#1A6FBF"/><stop offset="100%" stop-color="#2B9AD6"/></linearGradient></defs><path d="M0 0 L12 0 L20 28 L28 12 L32 12 L40 28 L48 0 L60 0 L44 52 L36 52 L30 34 L24 52 L16 52 Z" fill="url(#wgs)"/><path d="M8 6 L18 6 L24 30 L30 18 L36 30 L42 6 L52 6 L38 46 L34 46 L30 28 L26 46 L22 46 Z" fill="#0F1117"/></svg><span class="wordmark" style="font-size:15px">weblabsy</span></div>
+    <p data-en="© 2026 Weblabsy · Web Design" data-ar="© 2026 ويبلابسي · تصميم مواقع">© 2026 Weblabsy · Web Design</p>
+    <p data-en="Available for new projects" data-ar="متاح لمشاريع جديدة">Available for new projects</p>
+  </footer>
+</div>
+
+<!-- ═══════════════ PRICING ═══════════════ -->
+<div id="page-pricing" class="page">
+  <div class="section-wrap">
+    <div class="section-label"><span data-en="Pricing" data-ar="الأسعار">Pricing</span></div>
+    <h2 class="section-title reveal" data-en="Simple,<br/>transparent pricing." data-ar="أسعار بسيطة<br/>وشفافة.">Simple,<br/>transparent pricing.</h2>
+    <p class="section-sub reveal" data-en="No hidden fees, no surprises. Pick the package that fits your business." data-ar="لا رسوم مخفية، لا مفاجآت. اختر الباقة المناسبة لعملك.">No hidden fees, no surprises. Pick the package that fits your business.</p>
+    <div class="pricing-cards">
+      <div class="p-card reveal">
+        <p class="badge" data-en="Starter" data-ar="مبتدئ">Starter</p>
+        <h3 data-en="Landing Page" data-ar="صفحة هبوط">Landing Page</h3>
+        <div class="price"><sup>$</sup>299</div>
+        <p class="price-note" data-en="one-time payment" data-ar="دفعة واحدة">one-time payment</p>
+        <ul>
+          <li data-en="Single page design" data-ar="تصميم صفحة واحدة">Single page design</li>
+          <li data-en="Mobile responsive" data-ar="متجاوب مع الجوال">Mobile responsive</li>
+          <li data-en="Contact section" data-ar="قسم التواصل">Contact section</li>
+          <li data-en="Delivered in 5 days" data-ar="تسليم خلال 5 أيام">Delivered in 5 days</li>
+          <li data-en="1 round of revisions" data-ar="جولة تعديل واحدة">1 round of revisions</li>
+        </ul>
+        <button class="btn-card btn-card-outline" onclick="showPage('contact')" data-en="Get started" data-ar="ابدأ الآن">Get started</button>
+      </div>
+      <div class="p-card featured reveal">
+        <div class="top-glow"></div>
+        <p class="badge" data-en="Most Popular" data-ar="الأكثر طلباً">Most Popular</p>
+        <h3 data-en="Full Website" data-ar="موقع كامل">Full Website</h3>
+        <div class="price"><sup>$</sup>699</div>
+        <p class="price-note" data-en="one-time payment" data-ar="دفعة واحدة">one-time payment</p>
+        <ul>
+          <li data-en="Up to 5 pages" data-ar="حتى 5 صفحات">Up to 5 pages</li>
+          <li data-en="Mobile responsive" data-ar="متجاوب مع الجوال">Mobile responsive</li>
+          <li data-en="Contact form" data-ar="نموذج تواصل">Contact form</li>
+          <li data-en="Delivered in 10 days" data-ar="تسليم خلال 10 أيام">Delivered in 10 days</li>
+          <li data-en="2 rounds of revisions" data-ar="جولتا تعديل">2 rounds of revisions</li>
+        </ul>
+        <button class="btn-card" onclick="showPage('contact')" data-en="Get started" data-ar="ابدأ الآن">Get started</button>
+      </div>
+      <div class="p-card reveal">
+        <p class="badge" data-en="Store" data-ar="متجر">Store</p>
+        <h3 data-en="Online Shop" data-ar="متجر إلكتروني">Online Shop</h3>
+        <div class="price"><sup>$</sup>999</div>
+        <p class="price-note" data-en="one-time payment" data-ar="دفعة واحدة">one-time payment</p>
+        <ul>
+          <li data-en="Up to 20 products" data-ar="حتى 20 منتجاً">Up to 20 products</li>
+          <li data-en="Secure checkout" data-ar="دفع آمن">Secure checkout</li>
+          <li data-en="Mobile responsive" data-ar="متجاوب مع الجوال">Mobile responsive</li>
+          <li data-en="Delivered in 14 days" data-ar="تسليم خلال 14 يوماً">Delivered in 14 days</li>
+          <li data-en="2 rounds of revisions" data-ar="جولتا تعديل">2 rounds of revisions</li>
+        </ul>
+        <button class="btn-card btn-card-outline" onclick="showPage('contact')" data-en="Get started" data-ar="ابدأ الآن">Get started</button>
+      </div>
+    </div>
+    <div class="pricing-note reveal">
+      <div class="ni">💡</div>
+      <p data-en="<strong style='color:var(--text)'>Not sure which package fits?</strong> Message us on WhatsApp or email: we'll help you figure out exactly what your business needs, no commitment required." data-ar="<strong style='color:var(--text)'>لست متأكداً من الباقة المناسبة؟</strong> راسلنا على واتساب أو البريد الإلكتروني وسنساعدك دون أي التزام."><strong style="color:var(--text)">Not sure which package fits?</strong> Message us on WhatsApp or email: we'll help you figure out exactly what your business needs, no commitment required.</p>
+    </div>
+  </div>
+  <footer>
+    <div class="logo-mark" onclick="showPage('home')"><svg viewBox="0 0 60 52" fill="none" style="width:22px"><defs><linearGradient id="wgp" x1="0" y1="0" x2="60" y2="52" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#1A6FBF"/><stop offset="100%" stop-color="#2B9AD6"/></linearGradient></defs><path d="M0 0 L12 0 L20 28 L28 12 L32 12 L40 28 L48 0 L60 0 L44 52 L36 52 L30 34 L24 52 L16 52 Z" fill="url(#wgp)"/><path d="M8 6 L18 6 L24 30 L30 18 L36 30 L42 6 L52 6 L38 46 L34 46 L30 28 L26 46 L22 46 Z" fill="#0F1117"/></svg><span class="wordmark" style="font-size:15px">weblabsy</span></div>
+    <p data-en="© 2026 Weblabsy · Web Design" data-ar="© 2026 ويبلابسي · تصميم مواقع">© 2026 Weblabsy · Web Design</p>
+    <p data-en="Available for new projects" data-ar="متاح لمشاريع جديدة">Available for new projects</p>
+  </footer>
+</div>
+
+<!-- ═══════════════ CONTACT ═══════════════ -->
+<div id="page-contact" class="page">
+  <div class="section-wrap">
+    <div class="section-label"><span data-en="Get in touch" data-ar="تواصل معنا">Get in touch</span></div>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <h2 class="reveal" data-en="Let's build<br/>something great." data-ar="لنبنِ<br/>شيئاً رائعاً.">Let's build<br/>something great.</h2>
+        <p class="reveal" data-en="Tell us about your business and what you need. We'll get back to you within 24 hours with a clear plan and honest advice." data-ar="أخبرنا عن عملك وما تحتاجه. سنردّ خلال 24 ساعة بخطة واضحة ونصيحة صادقة.">Tell us about your business and what you need. We'll get back to you within 24 hours with a clear plan and honest advice.</p>
+        <div class="contact-methods reveal">
+          <a href="https://wa.me/971555834485" target="_blank" class="contact-method">
+            <div class="method-icon wa">💬</div>
+            <div class="method-info"><strong data-en="WhatsApp" data-ar="واتساب">WhatsApp</strong><span>+971 55 583 4485</span></div>
+            <span class="arrow">→</span>
+          </a>
+          <a href="mailto:weblabsy@gmail.com" class="contact-method">
+            <div class="method-icon em">✉️</div>
+            <div class="method-info"><strong data-en="Email" data-ar="البريد الإلكتروني">Email</strong><span>weblabsy@gmail.com</span></div>
+            <span class="arrow">→</span>
+          </a>
+        </div>
+        <div style="margin-top:24px;padding:20px 24px;border:1px solid var(--border);border-radius:10px;background:var(--surface);display:flex;align-items:center;gap:14px;" class="reveal">
+          <div style="font-size:22px;">⚡</div>
+          <p style="font-size:13px;color:var(--muted);line-height:1.65;" data-en="We typically respond within <strong style='color:var(--text)'>a few hours</strong> during business days." data-ar="نردّ عادةً خلال <strong style='color:var(--text)'>ساعات قليلة</strong> في أيام العمل.">We typically respond within <strong style="color:var(--text)">a few hours</strong> during business days.</p>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="font-size:18px;font-weight:500;margin-bottom:24px;" class="reveal" data-en="Common questions" data-ar="أسئلة شائعة">Common questions</h3>
+        <div class="contact-faq reveal">
+          <div class="faq-item">
+            <div class="faq-q"><span data-en="How long does it take to build a website?" data-ar="كم يستغرق بناء الموقع؟">How long does it take to build a website?</span><span class="faq-icon">+</span></div>
+            <div class="faq-a" data-en="Landing pages ~5 days, full websites ~10 days, online stores ~14 days. Rush delivery available on request." data-ar="صفحات الهبوط ~5 أيام، المواقع الكاملة ~10 أيام، المتاجر ~14 يوماً. التسليم السريع متاح عند الطلب.">Landing pages ~5 days, full websites ~10 days, online stores ~14 days. Rush delivery available on request.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q"><span data-en="Do I need to provide content?" data-ar="هل أحتاج لتوفير المحتوى؟">Do I need to provide content?</span><span class="faq-icon">+</span></div>
+            <div class="faq-a" data-en="It helps if you have text and images ready, but we can guide you and write basic copy if needed." data-ar="يساعد إذا كان لديك نصوص وصور جاهزة، لكن يمكننا إرشادك وكتابة نصوص أساسية عند الحاجة.">It helps if you have text and images ready, but we can guide you and write basic copy if needed.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q"><span data-en="What if I want changes after delivery?" data-ar="ماذا لو أردت تعديلات بعد التسليم؟">What if I want changes after delivery?</span><span class="faq-icon">+</span></div>
+            <div class="faq-a" data-en="Each package includes revision rounds. Additional changes are available at a small hourly rate." data-ar="كل باقة تشمل جولات تعديل. التعديلات الإضافية متاحة بسعر ساعي بسيط.">Each package includes revision rounds. Additional changes are available at a small hourly rate.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q"><span data-en="Do you offer hosting?" data-ar="هل تقدمون استضافة؟">Do you offer hosting?</span><span class="faq-icon">+</span></div>
+            <div class="faq-a" data-en="We help you set up hosting with a reliable provider. Hosting costs are separate and paid directly to the provider." data-ar="نساعدك في إعداد الاستضافة. تكاليفها منفصلة وتُدفع مباشرة للمزوّد.">We help you set up hosting with a reliable provider. Hosting costs are separate and paid directly to the provider.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <div class="logo-mark" onclick="showPage('home')"><svg viewBox="0 0 60 52" fill="none" style="width:22px"><defs><linearGradient id="wgc" x1="0" y1="0" x2="60" y2="52" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#1A6FBF"/><stop offset="100%" stop-color="#2B9AD6"/></linearGradient></defs><path d="M0 0 L12 0 L20 28 L28 12 L32 12 L40 28 L48 0 L60 0 L44 52 L36 52 L30 34 L24 52 L16 52 Z" fill="url(#wgc)"/><path d="M8 6 L18 6 L24 30 L30 18 L36 30 L42 6 L52 6 L38 46 L34 46 L30 28 L26 46 L22 46 Z" fill="#0F1117"/></svg><span class="wordmark" style="font-size:15px">weblabsy</span></div>
+    <p data-en="© 2026 Weblabsy · Web Design" data-ar="© 2026 ويبلابسي · تصميم مواقع">© 2026 Weblabsy · Web Design</p>
+    <p data-en="Available for new projects" data-ar="متاح لمشاريع جديدة">Available for new projects</p>
+  </footer>
+</div>
+
+<script>
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    const tabs = document.querySelectorAll('.nav-tab');
+    tabs.forEach(t => t.classList.remove('active'));
+    const map = { home:0, services:1, pricing:2, contact:3 };
+    if (map[id] !== undefined) tabs[map[id]].classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(triggerReveal, 80);
+  }
+
+  let currentLang = 'en';
+  function setLang(lang) {
+    currentLang = lang;
+    const html = document.documentElement;
+    html.setAttribute('lang', lang);
+    html.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector(`.lang-btn[onclick="setLang('${lang}')"]`).classList.add('active');
+    document.querySelectorAll('[data-' + lang + ']').forEach(el => {
+      el.innerHTML = el.getAttribute('data-' + lang);
+    });
+  }
+
+  function triggerReveal() {
+    const els = document.querySelectorAll('.page.active .reveal');
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 80);
+          obs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.06 });
+    els.forEach(el => { el.classList.remove('visible'); obs.observe(el); });
+  }
+
+  document.querySelectorAll('.faq-q').forEach(q => {
+    q.addEventListener('click', () => {
+      const item = q.parentElement;
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!wasOpen) item.classList.add('open');
+    });
+  });
+
+  triggerReveal();
+</script>
+</body>
+</html>
